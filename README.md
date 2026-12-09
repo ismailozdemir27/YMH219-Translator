@@ -27,7 +27,7 @@ Bu proje; asenkron HTTP istemcisi (`HttpClient` ve `async/await`) aracılığıy
 ## 3. Aşamalı Geliştirme Süreci
 
 * [x] **1. Aşama:** Proje iskeleti, `.gitignore`, `System.Speech` NuGet kurulumu, 16 dilli `LanguageOption` modeli, `TranslationResult` / `DictionaryMatch` ve `TranslationHistoryItem` veri modellerinin oluşturulması.
-* [ ] **2. Aşama:** Asenkron API çeviri servisi (`CeviriServisi`), sözlük anlamları ayrıştırıcı, çevrimdışı/ağ hatası yönetimi, JSON geçmiş servisi ve TTS sesli okuma servisinin geliştirilmesi.
+* [x] **2. Aşama:** Asenkron API çeviri servisi (`CeviriServisi`), sözlük anlamları ayrıştırıcı, çevrimdışı/ağ hatası yönetimi, atomik JSON geçmiş/dışa aktarma servisi (`HistoryStorageService`) ve çok dilli sesli okuma servisinin (`SpeechService`) geliştirilmesi.
 * [ ] **3. Aşama:** Modern WinForms kullanıcı arayüzü, dil değiştirme (`⇄`), sözlük tablosu, geçmiş/dışa aktarma paneli, açık/koyu tema, çevrimdışı hata ve çeviri ekran görüntüleri, final dokümantasyon ve sürüm paketi.
 
 ---
