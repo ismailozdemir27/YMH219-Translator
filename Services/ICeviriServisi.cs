@@ -16,6 +16,9 @@ namespace TranslatorApp.Services
         /// <summary>Tek istekte gönderilebilecek en fazla karakter sayısı.</summary>
         int MaksimumKarakter { get; }
 
+        /// <summary>Girdi geçersizse kullanıcıya gösterilecek mesajı, geçerliyse null döner.</summary>
+        string? GirdiyiDogrula(string? metin, string? kaynakDil, string? hedefDil);
+
         /// <summary>
         /// Metni kaynak dilden hedef dile asenkron olarak çevirir.
         /// Hata durumunda istisna fırlatmaz; <see cref="TranslationResult.IsSuccess"/> false döner.

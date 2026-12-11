@@ -1,5 +1,7 @@
 using System;
+using System.Threading;
 using System.Windows.Forms;
+using TranslatorApp.UI;
 
 namespace TranslatorApp
 {
@@ -13,15 +15,17 @@ namespace TranslatorApp
         {
             ApplicationConfiguration.Initialize();
 
-            using var placeholderForm = new Form
-            {
-                Text = "YMH 219 - Çok Dilli Sözlük ve Çeviri (1. Aşama Kurulum) | İsmail Özdemir (250541109)",
-                Width = 860,
-                Height = 500,
-                StartPosition = FormStartPosition.CenterScreen
-            };
+            // Yakalanmamış bir hata olursa uygulama kapanmasın; kullanıcıya anlaşılır mesaj gösterilsin.
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += BeklenmeyenHata;
 
-            Application.Run(placeholderForm);
+            Application.Run(new MainForm());
+        }
+
+        private static void BeklenmeyenHata(object sender, ThreadExceptionEventArgs e)
+        {
+            MessageBox.Show("Beklenmeyen bir hata oluştu, ancak uygulama çalışmaya devam ediyor.\n\n" +
+                            e.Exception.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

@@ -109,7 +109,6 @@ namespace TranslatorApp.Services
             return sonuc;
         }
 
-        /// <summary>Girdi geçersizse kullanıcıya gösterilecek mesajı, geçerliyse null döner.</summary>
         public string? GirdiyiDogrula(string? metin, string? kaynakDil, string? hedefDil)
         {
             if (string.IsNullOrWhiteSpace(metin))

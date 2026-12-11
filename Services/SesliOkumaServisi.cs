@@ -37,18 +37,24 @@ namespace TranslatorApp.Services
 
         /// <summary>
         /// Metni asenkron (arayüzü dondurmadan) okumaya başlar.
-        /// Dönüş: kullanıcıya gösterilecek bilgi notu (ör. uygun ses yoksa), yoksa null.
+        /// Dönüş: okuma başladıysa true. <paramref name="not"/>: kullanıcıya gösterilecek bilgi/hata notu.
         /// </summary>
-        public string? Oku(string metin, string kulturKodu)
+        public bool Oku(string metin, string kulturKodu, out string? not)
         {
+            not = null;
             if (_sentezleyici == null)
-                return "Bu bilgisayarda konuşma motoru kullanılamıyor.";
+            {
+                not = "Bu bilgisayarda konuşma motoru kullanılamıyor.";
+                return false;
+            }
             if (string.IsNullOrWhiteSpace(metin))
-                return "Okunacak bir çeviri yok.";
+            {
+                not = "Okunacak bir çeviri yok.";
+                return false;
+            }
 
             Durdur();
 
-            string? not = null;
             var ses = SesBul(kulturKodu);
             if (ses != null)
             {
@@ -62,7 +68,7 @@ namespace TranslatorApp.Services
             }
 
             _sentezleyici.SpeakAsync(metin);
-            return not;
+            return true;
         }
 
         public void Durdur()
