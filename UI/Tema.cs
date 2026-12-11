@@ -1,106 +1,179 @@
+using System;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using TranslatorApp.UI.Kontroller;
 
 namespace TranslatorApp.UI
 {
-    /// <summary>Açık / koyu tema renk paleti ve kontrollere uygulanması.</summary>
+    /// <summary>
+    /// Açık / koyu tema renk paleti. Özel kontroller çizim yaparken <see cref="Aktif"/> temayı okur;
+    /// standart kontroller ise <see cref="Uygula"/> ile boyanır.
+    /// </summary>
     public sealed class Tema
     {
+        public bool Koyu { get; init; }
         public Color Arkaplan { get; init; }
-        public Color Panel { get; init; }
-        public Color Metin { get; init; }
-        public Color GirdiArkaplan { get; init; }
-        public Color Vurgu { get; init; }
-        public Color VurguMetin { get; init; }
+        public Color Kart { get; init; }
         public Color Kenar { get; init; }
+        public Color Metin { get; init; }
+        public Color IkincilMetin { get; init; }
+        public Color Vurgu { get; init; }
+        public Color VurguUzerine { get; init; }
+        public Color VurguAcik { get; init; }
+        public Color Baslik { get; init; }
+        public Color Yuzey { get; init; }        // arama kutusu, ikincil düğme zemini
+        public Color YuzeyHover { get; init; }
         public Color Hata { get; init; }
+        public Color HataAcik { get; init; }
         public Color Basari { get; init; }
 
         public static readonly Tema Acik = new()
         {
-            Arkaplan = Color.FromArgb(243, 245, 249),
-            Panel = Color.White,
-            Metin = Color.FromArgb(33, 37, 41),
-            GirdiArkaplan = Color.White,
-            Vurgu = Color.FromArgb(31, 78, 121),
-            VurguMetin = Color.White,
-            Kenar = Color.FromArgb(206, 212, 218),
-            Hata = Color.FromArgb(192, 57, 43),
-            Basari = Color.FromArgb(39, 120, 70)
+            Koyu = false,
+            Arkaplan = Color.FromArgb(241, 243, 248),
+            Kart = Color.White,
+            Kenar = Color.FromArgb(225, 229, 238),
+            Metin = Color.FromArgb(28, 33, 45),
+            IkincilMetin = Color.FromArgb(107, 114, 128),
+            Vurgu = Color.FromArgb(79, 70, 229),
+            VurguUzerine = Color.White,
+            VurguAcik = Color.FromArgb(238, 240, 255),
+            Baslik = Color.FromArgb(67, 56, 202),
+            Yuzey = Color.FromArgb(243, 244, 248),
+            YuzeyHover = Color.FromArgb(229, 231, 240),
+            Hata = Color.FromArgb(220, 38, 38),
+            HataAcik = Color.FromArgb(254, 242, 242),
+            Basari = Color.FromArgb(22, 163, 74)
         };
 
-        public static readonly Tema Koyu = new()
+        public static readonly Tema KoyuTema = new()
         {
-            Arkaplan = Color.FromArgb(30, 32, 36),
-            Panel = Color.FromArgb(40, 43, 48),
-            Metin = Color.FromArgb(230, 232, 235),
-            GirdiArkaplan = Color.FromArgb(52, 56, 62),
-            Vurgu = Color.FromArgb(77, 141, 201),
-            VurguMetin = Color.White,
-            Kenar = Color.FromArgb(70, 75, 82),
-            Hata = Color.FromArgb(240, 113, 103),
-            Basari = Color.FromArgb(110, 200, 140)
+            Koyu = true,
+            Arkaplan = Color.FromArgb(17, 19, 25),
+            Kart = Color.FromArgb(27, 30, 38),
+            Kenar = Color.FromArgb(44, 49, 61),
+            Metin = Color.FromArgb(229, 231, 235),
+            IkincilMetin = Color.FromArgb(150, 158, 172),
+            Vurgu = Color.FromArgb(129, 140, 248),
+            VurguUzerine = Color.FromArgb(17, 19, 25),
+            VurguAcik = Color.FromArgb(40, 43, 72),
+            Baslik = Color.FromArgb(30, 27, 75),
+            Yuzey = Color.FromArgb(36, 40, 50),
+            YuzeyHover = Color.FromArgb(48, 53, 66),
+            Hata = Color.FromArgb(248, 113, 113),
+            HataAcik = Color.FromArgb(58, 29, 31),
+            Basari = Color.FromArgb(74, 222, 128)
         };
 
-        /// <summary>Temayı verilen kontrole ve tüm alt kontrollerine özyinelemeli uygular.</summary>
-        public void Uygula(Control kok)
+        /// <summary>Şu an kullanılan tema.</summary>
+        public static Tema Aktif { get; private set; } = Acik;
+
+        /// <summary>Tema değiştiğinde tetiklenir.</summary>
+        public static event EventHandler? Degisti;
+
+        public static void Degistir(Tema yeni)
         {
-            Boya(kok);
-            foreach (Control c in kok.Controls) Uygula(c);
+            Aktif = yeni;
+            Degisti?.Invoke(null, EventArgs.Empty);
         }
 
-        private void Boya(Control c)
+        /// <summary>
+        /// Standart kontrolleri özyinelemeli boyar. Etiketlerde Tag = "ikincil" soluk metin,
+        /// Tag = "baslik" başlık şeridi üzerindeki beyaz metin anlamına gelir.
+        /// </summary>
+        public void Uygula(Control kontrol)
         {
-            switch (c)
+            switch (kontrol)
             {
-                case Button b when b.Tag as string == "vurgu":
-                    b.FlatStyle = FlatStyle.Flat;
-                    b.BackColor = Vurgu;
-                    b.ForeColor = VurguMetin;
-                    b.FlatAppearance.BorderColor = Vurgu;
+                case Form f:
+                    f.BackColor = Arkaplan;
+                    f.ForeColor = Metin;
+                    BaslikCubugunuAyarla(f);
                     break;
-                case Button b:
-                    b.FlatStyle = FlatStyle.Flat;
-                    b.BackColor = Panel;
-                    b.ForeColor = Metin;
-                    b.FlatAppearance.BorderColor = Kenar;
+                case BaslikPaneli:
+                    kontrol.BackColor = Baslik;
+                    kontrol.ForeColor = Color.White;
                     break;
-                case TextBox or ComboBox or ListBox:
-                    c.BackColor = GirdiArkaplan;
-                    c.ForeColor = Metin;
+                case KartPanel k:
+                    kontrol.BackColor = k.Stil switch
+                    {
+                        KartStili.Hata => HataAcik,
+                        KartStili.Yuzey => Yuzey,
+                        _ => Kart
+                    };
+                    kontrol.ForeColor = Metin;
+                    break;
+                case TextBox or ListBox or ComboBox:
+                    kontrol.BackColor = kontrol.Parent?.BackColor ?? Kart;
+                    kontrol.ForeColor = Metin;
+                    KaydirmaCubuguTemasi(kontrol);
                     break;
                 case DataGridView g:
-                    g.BackgroundColor = GirdiArkaplan;
-                    g.GridColor = Kenar;
-                    g.EnableHeadersVisualStyles = false;
-                    g.ColumnHeadersDefaultCellStyle.BackColor = Panel;
-                    g.ColumnHeadersDefaultCellStyle.ForeColor = Metin;
-                    g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Panel;
-                    g.DefaultCellStyle.BackColor = GirdiArkaplan;
-                    g.DefaultCellStyle.ForeColor = Metin;
-                    g.DefaultCellStyle.SelectionBackColor = Vurgu;
-                    g.DefaultCellStyle.SelectionForeColor = VurguMetin;
+                    GridBoya(g);
                     break;
-                case StatusStrip s:
-                    s.BackColor = Panel;
-                    s.ForeColor = Metin;
-                    foreach (ToolStripItem i in s.Items)
-                        if (i is not ToolStripStatusLabel { Tag: "durum" }) i.ForeColor = Metin;
-                    break;
-                case GroupBox:
-                    c.BackColor = Panel;
-                    c.ForeColor = Metin;
-                    break;
-                case Form:
-                    c.BackColor = Arkaplan;
-                    c.ForeColor = Metin;
+                case Label l:
+                    l.BackColor = l.Parent?.BackColor ?? Arkaplan;
+                    l.ForeColor = (l.Tag as string) switch
+                    {
+                        "ikincil" => IkincilMetin,
+                        "baslik" => Color.White,
+                        "baslik-ikincil" => Color.FromArgb(200, 205, 255),
+                        "hata" => Hata,
+                        _ => Metin
+                    };
                     break;
                 default:
-                    // Panel, etiket, onay kutusu vb. üst kontrolün rengini alır
-                    // (üst kontrol önce boyandığı için doğru renk gelir).
-                    c.BackColor = c.Parent?.BackColor ?? Arkaplan;
-                    c.ForeColor = Metin;
+                    kontrol.BackColor = kontrol.Parent?.BackColor ?? Arkaplan;
+                    kontrol.ForeColor = Metin;
                     break;
+            }
+
+            kontrol.Invalidate();
+            foreach (Control alt in kontrol.Controls) Uygula(alt);
+        }
+
+        private void GridBoya(DataGridView g)
+        {
+            g.BackgroundColor = Kart;
+            g.GridColor = Kenar;
+            g.EnableHeadersVisualStyles = false;
+            g.ColumnHeadersDefaultCellStyle.BackColor = Kart;
+            g.ColumnHeadersDefaultCellStyle.ForeColor = IkincilMetin;
+            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Kart;
+            g.ColumnHeadersDefaultCellStyle.SelectionForeColor = IkincilMetin;
+            g.DefaultCellStyle.BackColor = Kart;
+            g.DefaultCellStyle.ForeColor = Metin;
+            g.DefaultCellStyle.SelectionBackColor = VurguAcik;
+            g.DefaultCellStyle.SelectionForeColor = Metin;
+        }
+
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+        private static extern int SetWindowTheme(IntPtr hwnd, string? appName, string? idList);
+
+        /// <summary>Windows 10/11'de kaydırma çubuklarını koyu temaya uydurur.</summary>
+        private void KaydirmaCubuguTemasi(Control c)
+        {
+            if (!c.IsHandleCreated) return;
+            try { SetWindowTheme(c.Handle, Koyu ? "DarkMode_Explorer" : "Explorer", null); }
+            catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { }
+        }
+
+        // Windows 10 (20H1+) / 11: pencere başlık çubuğunu temaya göre koyu/açık yapar.
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+        private void BaslikCubugunuAyarla(Form f)
+        {
+            if (!f.IsHandleCreated) return;
+            try
+            {
+                int deger = Koyu ? 1 : 0;
+                DwmSetWindowAttribute(f.Handle, 20, ref deger, sizeof(int));
+            }
+            catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+            {
+                // Eski Windows sürümlerinde desteklenmez; görünüm etkilenmez.
             }
         }
     }
