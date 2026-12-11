@@ -50,16 +50,17 @@ dotnet run
 ## 4. Uygulamanın Temel Özellikleri
 
 * **Dil seçimi:** 16 dilden oluşan hazır menü (Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Rusça, Arapça, Japonca, Çince ...). `⇄` düğmesi kaynak/hedef dili ve metinleri yer değiştirir.
-* **Asenkron çeviri:** İstek `await` ile gönderilir, arayüz donmaz; durum çubuğunda ilerleme göstergesi ve yanıt süresi (ms) görünür. İstek sürerken **Çevir** düğmesi **İptal** düğmesine dönüşür (`Esc` ile de iptal edilir). Kısayol: **Ctrl+Enter**.
-* **Sözlük / alternatif anlamlar:** API'nin döndürdüğü `matches` dizisi tabloda eşleşme yüzdesiyle listelenir; bir satıra çift tıklayınca o anlam çeviri olarak kullanılır.
+* **Modern, kart tabanlı arayüz:** Renkli başlık şeridi, yuvarlak köşeli kartlar, simgeli düğmeler ve özel çizilmiş listeler. Bu kontroller `UI/Kontroller` klasöründe, standart WinForms kontrollerinden **kalıtım** alınarak yazılmıştır (ek NuGet paketi yoktur).
+* **Asenkron çeviri:** İstek `await` ile gönderilir, arayüz donmaz; başlığın altındaki kayan yükleme çizgisi isteğin sürdüğünü gösterir, yanıt süresi (ms) sonuç kartında yazar. İstek sürerken **Çevir** düğmesi **İptal** düğmesine dönüşür (`Esc` ile de iptal edilir). Kısayollar: **Ctrl+Enter** çevir, **Ctrl+D** dilleri değiştir.
+* **Sözlük / alternatif anlamlar:** API'nin döndürdüğü `matches` dizisi tabloda listelenir; eşleşme oranı renkli bir çubukla gösterilir (yeşil ≥ %80, mor ≥ %60, turuncu daha düşük). Bir satıra çift tıklayınca o anlam çeviri olarak kullanılır.
 * **Hata yönetimi:**
   * Girdi hataları (boş metin, 500 karakter sınırı, aynı dil seçimi) istek atılmadan `ErrorProvider` ve durum çubuğuyla bildirilir; canlı karakter sayacı vardır.
-  * Ağ yok / sunucuya ulaşılamıyor / zaman aşımı (15 sn) / HTTP hata kodu / günlük kota doldu / bozuk JSON durumlarında anlaşılır Türkçe mesaj gösterilir, **uygulama kapanmaz**.
+  * Ağ yok / sunucuya ulaşılamıyor / zaman aşımı (15 sn) / HTTP hata kodu / günlük kota doldu / bozuk JSON durumlarında, sonuç kartının üstünde **"Tekrar dene" düğmeli kırmızı bir hata bandı** ve durum çubuğunda anlaşılır Türkçe mesaj gösterilir; **uygulama kapanmaz**.
   * `Program.cs` içinde genel `ThreadException` yakalayıcısı bulunur.
-* **Çeviri geçmişi:** Başarılı çeviriler `%LocalAppData%\YMH219-Translator\translation_history.json` dosyasına kaydedilir; uygulama açılınca yüklenir. Arama, favori (★) işaretleme, yalnızca favorileri gösterme, silme, tümünü silme, çift tıklayarak yeniden yükleme.
+* **Çeviri geçmişi:** Başarılı çeviriler `%LocalAppData%\YMH219-Translator\translation_history.json` dosyasına kaydedilir; uygulama açılınca yüklenir. Her kayıt; dil çifti rozeti, tarih, kaynak metin ve çeviriyle bir kart olarak çizilir. Arama, favori (★) işaretleme, **Tümü / Favoriler** filtresi, silme (`Delete`), tümünü silme, çift tıklayarak veya `Enter` ile yeniden yükleme.
 * **Dışa aktarma:** Geçmiş (filtrelenmiş hâliyle) **TXT** veya **CSV (Excel uyumlu, UTF-8 BOM)** olarak kaydedilir.
 * **Sesli okuma:** Çeviri, hedef dile uygun yüklü Windows sesiyle okunur; uygun ses yoksa varsayılan sesle okunur ve kullanıcı bilgilendirilir. **Durdur** düğmesiyle kesilebilir.
-* **Panoya kopyalama**, **temizleme**, **açık/koyu tema**.
+* **Panoya kopyalama** (simge kısa süre onay işaretine döner), **temizleme**, **açık/koyu tema** (Windows 10/11'de başlık çubuğu ve kaydırma çubukları da koyulaşır).
 
 ### Föydeki isteğe bağlı geliştirmeler
 
@@ -89,7 +90,13 @@ YMH219-Translator/
 │   └── SesliOkumaServisi.cs       # System.Speech ile sesli okuma (IDisposable)
 ├── UI/
 │   ├── MainForm.cs                # Ana pencere (yalnızca arayüz mantığı)
-│   └── Tema.cs                    # Açık / koyu tema paleti
+│   ├── Tema.cs                    # Açık / koyu tema paleti ve uygulanması
+│   └── Kontroller/                # Özel çizilmiş kontroller (kalıtım örnekleri)
+│       ├── KartPanel.cs           # Yuvarlak köşeli kart (Panel'den türer) + başlık şeridi
+│       ├── YuvarlakButon.cs       # Simgeli, hover efektli düğme (Button'dan türer)
+│       ├── DilKutusu.cs           # Temaya uyan açılır liste (ComboBox'tan türer)
+│       ├── YuklemeCizgisi.cs      # Kayan yükleme çizgisi (Control'den türer)
+│       └── Cizim.cs               # Ortak çizim yardımcıları ve simge kodları
 └── docs/screenshots/              # README ekran görüntüleri
 ```
 
@@ -97,17 +104,18 @@ YMH219-Translator/
 * **Soyutlama / bağımlılığın tersine çevrilmesi:** `MainForm`, servisleri yapıcı metotla alır (`MainForm(ICeviriServisi, GecmisServisi, SesliOkumaServisi)`). Başka bir çeviri API'sine geçmek için yalnızca yeni bir `ICeviriServisi` uygulaması yazmak yeterlidir.
 * **Hata modeli:** Servis istisna fırlatmak yerine `IsSuccess`, `ErrorMessage`, `IsNetworkError` alanlarıyla sonuç döndürür; arayüz bu bilgiyle kullanıcıya uygun mesajı gösterir.
 * **Olaylar (event):** `GecmisServisi.Degisti` ve `SesliOkumaServisi.OkumaBitti` olayları ile arayüz, servislerdeki değişikliklere tepki verir.
+* **Kalıtım ve çok biçimlilik:** `KartPanel`, `YuvarlakButon`, `DilKutusu` ve `YuklemeCizgisi`, standart kontrollerden türeyip `OnPaint` / `WndProc` metotlarını **override** ederek kendi görünümlerini çizer. `YuvarlakButon`, `Button`'dan türediği için klavye, odak ve `Click` davranışı aynen korunur.
 * **Kaynak yönetimi:** `HttpClient` tek (static) örnek olarak paylaşılır; `SesliOkumaServisi` `IDisposable` uygular ve form kapanırken serbest bırakılır.
 
 ---
 
 ## 6. Ekran Görüntüleri
 
-**1) Türkçe → İngilizce çeviri, sözlük/alternatif anlamlar tablosu ve geçmiş paneli**
+**1) Türkçe → İngilizce çeviri, eşleşme çubuklu sözlük tablosu ve geçmiş kartları**
 
 ![Çeviri ekranı](docs/screenshots/01-ceviri.png)
 
-**2) Çevrimdışı durum: sunucuya ulaşılamadığında gösterilen hata mesajı (uygulama kapanmaz)**
+**2) Çevrimdışı durum: sunucuya ulaşılamadığında "Tekrar dene" düğmeli hata bandı (uygulama kapanmaz)**
 
 ![Çevrimdışı hata](docs/screenshots/02-cevrimdisi-hata.png)
 
@@ -129,7 +137,7 @@ YMH219-Translator/
 
 * [x] **1. Aşama:** Proje iskeleti, `.gitignore`, `System.Speech` NuGet kurulumu, 16 dilli `LanguageOption` modeli, `TranslationResult` / `DictionaryMatch` ve `TranslationHistoryItem` veri modelleri.
 * [x] **2. Aşama:** Asenkron API çeviri servisi (`CeviriServisi`), sözlük anlamları ayrıştırıcı, çevrimdışı/ağ hatası yönetimi, JSON geçmiş servisi ve TTS sesli okuma servisi.
-* [x] **3. Aşama:** WinForms kullanıcı arayüzü, dil değiştirme (`⇄`), sözlük tablosu, geçmiş/dışa aktarma paneli, açık/koyu tema, ekran görüntüleri ve final dokümantasyon.
+* [x] **3. Aşama:** WinForms kullanıcı arayüzü (sonradan kart tabanlı, özel çizilmiş kontrollerle yeniden tasarlandı), dil değiştirme (`⇄`), sözlük tablosu, geçmiş/dışa aktarma paneli, açık/koyu tema, ekran görüntüleri ve final dokümantasyon.
 
 ---
 
