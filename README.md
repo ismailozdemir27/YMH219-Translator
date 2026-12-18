@@ -1,5 +1,5 @@
 # YMH219 - Çok Dilli Sözlük ve Çeviri Uygulaması (API)
-> **Kocaeli Üniversitesi — Bilgisayar / Yazılım Mühendisliği**  
+> **Fırat Üniversitesi — Yazılım Mühendisliği**  
 > **Ders:** YMH 219 - Nesne Tabanlı Programlama  
 > **Ödev:** 8. Ek Uygulama Ödevi — Çok Dilli Sözlük & Çeviri (API)  
 > **Öğrenci Adı Soyadı:** İsmail Özdemir  
